@@ -8,6 +8,7 @@ if (is_wasm) {
 }
 
 import("../skia.gni")
+import("../../third_party/dawn/args.gni")
 
 declare_args() {
   extra_asmflags = []
@@ -251,7 +252,8 @@ config("default") {
           "-arch",
           "arm64",
         ]
-        if (!ios_use_simulator) {
+        # A prebuilt Dawn is a plain arm64 dylib; an arm64e slice can't link to it.
+        if (!ios_use_simulator && skia_dawn_prebuilt_dir == "") {
           _arch_flags += [
             "-arch",
             "arm64e",
@@ -296,11 +298,11 @@ config("default") {
     if (is_watchos) {
       defines += [ "SK_BUILD_FOR_WATCHOS" ]
       cflags += [ "-mwatchos-version-min=$min_watchos_version" ]
-      ldflags += [ "-Wl,watchos_version_min=$min_watchos_version" ]
+      ldflags += [ "-mwatchos-version-min=$min_watchos_version" ]
     } else if (is_tvos) {
       defines += [ "SK_BUILD_FOR_TVOS" ]
       cflags += [ "-mtvos-version-min=$min_tvos_version" ]
-      ldflags += [ "-Wl,tvos_version_min=$min_tvos_version" ]
+      ldflags += [ "-mtvos-version-min=$min_tvos_version" ]
       if (ios_use_simulator) {
         cflags += [
           "-target", "$target_cpu-apple-tvos$min_tvos_version-simulator",
@@ -326,7 +328,7 @@ config("default") {
       ]
     } else {
       cflags += [ "-mios-version-min=$min_ios_version" ]
-      ldflags += [ "-Wl,ios_version_min=$min_ios_version" ]
+      ldflags += [ "-mios-version-min=$min_ios_version" ]
       if (ios_use_simulator) {
         cflags += [
           "-target", "$target_cpu-apple-ios$min_ios_version-simulator",
@@ -365,7 +367,7 @@ config("default") {
       ldflags += [
         "-isysroot",
         xcode_sysroot,
-        "-Wl,macosx_version_min=$min_macos_version",
+        "-mmacosx-version-min=$min_macos_version",
       ]
     }
 

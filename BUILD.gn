@@ -2092,6 +2092,12 @@ skia_source_set("core") {
     ":typeface_freetype",
   ]
 
+  # src/c/sk_graphite_dawn.cpp includes webgpu/webgpu_cpp.h, so :core needs
+  # Dawn's include dirs (and link inputs) on native builds.
+  if (skia_use_dawn) {
+    deps += [ "//third_party/dawn" ]
+  }
+
   # mono/skia: SkiaSharp compiles its C API (src/c/sk_typeface.cpp) into :core
   # via gn/core.gni. That code selects the Linux default SkFontMgr behind
   # `#elif defined(SK_FONTMGR_FONTCONFIG_AVAILABLE)`, a public_define carried by
