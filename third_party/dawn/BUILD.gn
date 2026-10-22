@@ -31,6 +31,20 @@ if (is_win) {
   _tint_lib_name = "libtint_combined.a"
 }
 
+_use_prebuilt_dawn = skia_dawn_prebuilt_dir != ""
+if (_use_prebuilt_dawn) {
+  _dawn_prebuilt_lib = skia_dawn_prebuilt_lib
+  if (_dawn_prebuilt_lib == "") {
+    if (is_win) {
+      _dawn_prebuilt_lib = "$skia_dawn_prebuilt_dir/lib/webgpu_dawn.lib"
+    } else if (is_mac || is_ios) {
+      _dawn_prebuilt_lib = "$skia_dawn_prebuilt_dir/lib/libwebgpu_dawn.dylib"
+    } else {
+      _dawn_prebuilt_lib = "$skia_dawn_prebuilt_dir/lib/libwebgpu_dawn.so"
+    }
+  }
+}
+
 config("tint_api_config") {
   if (!is_canvaskit) {
     include_dirs = [
@@ -129,6 +143,14 @@ group("tint") {
   deps = [ ":tint_cmake" ]
 
   public_configs = [ ":tint_api_config" ]
+}
+
+if (_use_prebuilt_dawn) {
+  config("dawn_prebuilt_api_config") {
+    include_dirs = [ "$skia_dawn_prebuilt_dir/include" ]
+    defines = [ "WGPU_SHARED_LIBRARY" ]
+    libs = [ _dawn_prebuilt_lib ]
+  }
 }
 
 config("dawn_api_config") {
@@ -321,11 +343,15 @@ config("dawn_defines") {
 }
 
 group("dawn") {
-  if (!is_canvaskit) {
-    public_deps = [ ":dawn_cmake" ]
-  }
+  if (_use_prebuilt_dawn) {
+    public_configs = [ ":dawn_prebuilt_api_config" ]
+  } else {
+    if (!is_canvaskit) {
+      public_deps = [ ":dawn_cmake" ]
+    }
 
-  public_configs = [ ":dawn_api_config" ]
+    public_configs = [ ":dawn_api_config" ]
+  }
 
   all_dependent_configs = [ ":dawn_defines" ]
 }

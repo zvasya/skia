@@ -10,4 +10,14 @@ declare_args() {
   dawn_enable_metal = is_mac || is_ios
   dawn_enable_vulkan = is_linux || is_android
   dawn_use_agility_sdk = false
+
+  # Directory of a prebuilt monolithic shared Dawn (cmake --install output with
+  # include/ and lib/). When set, Skia links against that library instead of
+  # building and statically embedding its own copy, so the host application can
+  # share WGPUInstance/WGPUDevice handles with Skia.
+  skia_dawn_prebuilt_dir = ""
+
+  # Path to the shared library inside skia_dawn_prebuilt_dir to link against.
+  # Defaults to the platform's lib/<prefix>webgpu_dawn<ext>.
+  skia_dawn_prebuilt_lib = ""
 }

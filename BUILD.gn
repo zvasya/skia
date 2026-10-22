@@ -2084,6 +2084,12 @@ skia_source_set("core") {
     ":typeface_freetype",
   ]
 
+  # src/c/sk_graphite_dawn.cpp includes webgpu/webgpu_cpp.h, so :core needs
+  # Dawn's include dirs (and link inputs) on native builds.
+  if (skia_use_dawn) {
+    deps += [ "//third_party/dawn" ]
+  }
+
   # The C API's default font manager needs this target's defines and includes.
   if (skia_enable_fontmgr_fontconfig) {
     deps += [ ":fontmgr_fontconfig" ]
